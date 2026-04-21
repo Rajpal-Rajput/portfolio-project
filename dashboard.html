@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard</title>
+</head>
+
+<body class="bg-black text-white">
+
+<h2>Dashboard</h2>
+
+<h3>Profile</h3>
+<input id="name" placeholder="Name"><br>
+<input id="age" placeholder="Age"><br>
+<input id="city" placeholder="City"><br>
+
+<button onclick="save()">Save</button>
+
+<h3>Project</h3>
+<input id="title" placeholder="Title"><br>
+<input id="desc" placeholder="Description"><br>
+
+<button onclick="add()">Add</button>
+
+<div id="list"></div>
+
+<script>
+const token = localStorage.getItem("token");
+
+// अगर login नहीं है तो redirect
+if(!token){
+  window.location = "login.html";
+}
+
+// LOAD PROFILE
+fetch("http://localhost:5000/profile", {
+  headers: { authorization: token }
+})
+.then(res => res.json())
+.then(data => {
+  document.getElementById("name").value = data.name || "";
+  document.getElementById("age").value = data.age || "";
+  document.getElementById("city").value = data.city || "";
+});
+
+// SAVE PROFILE
+function save(){
+  fetch("http://localhost:5000/profile", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: token
+    },
+    body: JSON.stringify({
+      name: document.getElementById("name").value,
+      age: document.getElementById("age").value,
+      city: document.getElementById("city").value
+    })
+  }).then(() => alert("Profile Saved"));
+}
+
+// ADD PROJECT
+function add(){
+  fetch("http://localhost:5000/project", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      authorization: token
+    },
+    body: JSON.stringify({
+      title: document.getElementById("title").value,
+      desc: document.getElementById("desc").value
+    })
+  }).then(load);
+}
+
+// LOAD PROJECTS
+function load(){
+  fetch("http://localhost:5000/projects", {
+    headers: { authorization: token }
+  })
+  .then(res => res.json())
+  .then(data => {
+    let html = "";
+
+    data.forEach(p => {
+      html += `
+        <div>
+          <b>${p.title}</b>
+          <button onclick="del('${p._id}')">Delete</button>
+        </div>
+      `;
+    });
+
+    document.getElementById("list").innerHTML = html;
+  });
+}
+
+// DELETE PROJECT
+function del(id){
+  fetch("http://localhost:5000/project/" + id, {
+    method: "DELETE"
+  }).then(load);
+}
+
+load();
+</script>
+
+</body>
+</html>

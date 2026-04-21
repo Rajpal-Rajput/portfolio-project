@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reset Password</title>
+</head>
+
+<body class="bg-black text-white">
+
+<h2>Reset Password</h2>
+
+<input id="email" placeholder="Enter Email"><br><br>
+<input id="password" type="password" placeholder="New Password"><br><br>
+
+<button onclick="resetPassword()">Reset Password</button>
+
+<script>
+function resetPassword(){
+  fetch("http://localhost:5000/reset-password", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      email: document.getElementById("email").value,
+      newPassword: document.getElementById("password").value
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    alert(data.message);
+    window.location = "login.html";
+  })
+  .catch(() => alert("Error resetting password"));
+}
+</script>
+
+</body>
+</html>

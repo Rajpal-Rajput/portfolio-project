@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Projects</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-black text-white p-10">
+
+<h1 class="text-3xl mb-6">Projects</h1>
+
+<!-- Add Project -->
+<form id="projectForm" class="mb-10">
+  <input id="title" placeholder="Project Title" class="block mb-3 p-2 text-black">
+  <input id="desc" placeholder="Description" class="block mb-3 p-2 text-black">
+  <button type="submit" class="bg-purple-600 px-4 py-2">Add Project</button>
+</form>
+
+<!-- Show Projects -->
+<div id="projectList"></div>
+
+<script>
+const user = JSON.parse(localStorage.getItem("user"));
+
+document.getElementById("projectForm").addEventListener("submit", async(e)=>{
+  e.preventDefault();
+
+  await fetch("http://localhost:5000/project",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      email:user.email,
+      title:title.value,
+      desc:desc.value
+    })
+  });
+
+  loadProjects();
+});
+
+// Load projects
+async function loadProjects(){
+  const res = await fetch("http://localhost:5000/projects/"+user.email);
+  const data = await res.json();
+
+  let html="";
+  data.forEach(p=>{
+    html += `<div class="bg-gray-900 p-4 mb-3">
+      <h3>${p.title}</h3>
+      <p>${p.desc}</p>
+    </div>`;
+  });
+
+  document.getElementById("projectList").innerHTML = html;
+}
+
+loadProjects();
+</script>
+
+</body>
+</html>
